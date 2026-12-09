@@ -59,10 +59,8 @@ impl Lines {
             .get(pane.path())
             .filter(|(kept, ..)| kept == name)
             .map(|(_, line, offset)| (*line, *offset))?;
-        if self.grid.is_some() {
-            if let Some(offset) = offset {
-                return Some(offset);
-            }
+        if let Some(offset) = offset.filter(|_| self.grid.is_some()) {
+            return Some(offset);
         }
         let view = self.view(pane.cursor)?;
         let visible = pane.viewport_height() / pane.row_height();
@@ -75,7 +73,7 @@ impl Lines {
 
 impl super::Navigator {
     /// keepScreenLine's landing on `name`: the List line now, or Grid's tile offset on its next frame.
-    pub(super) fn restore_line(&mut self, pane: &mut Pane, name: &str) {
+    pub(crate) fn restore_line(&mut self, pane: &mut Pane, name: &str) {
         if !self.keep_screen_line {
             return;
         }

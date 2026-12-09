@@ -100,7 +100,6 @@ fn navigator_restore_line_respects_keep_screen_line_flag() {
     nav.lines.remember(&pane);
 
     pane.scroll_to(0.);
-    nav.keep_screen_line = false;
     nav.restore_line(&mut pane, "000100");
     assert_eq!(pane.scroll_y, 0., "off by default: scroll stays unchanged");
     assert!(nav.grid_landing.is_none());
@@ -121,8 +120,10 @@ fn navigator_restore_line_sets_grid_landing_and_ignores_mismatched_name() {
         scroll: 16. * 120. - 50.,
         shown: None,
     };
-    let mut nav = super::super::Navigator::default();
-    nav.keep_screen_line = true;
+    let mut nav = super::super::Navigator {
+        keep_screen_line: true,
+        ..Default::default()
+    };
     nav.lines.grid = Some(grid);
     nav.lines.remember(&pane);
 
