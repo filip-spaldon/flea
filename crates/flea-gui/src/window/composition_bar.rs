@@ -1,5 +1,5 @@
 //! Settings > View "Window bar": the geometry its two choices beside "As shipped" lay out.
-use super::composition::Geometry;
+use super::composition::{Geometry, Rect};
 
 impl Geometry {
     /// A cover under "Window bar" Across the window: it takes the pane's whole height for its own strip, while the
@@ -19,6 +19,17 @@ impl Geometry {
         self.cover_inset = inset;
         self.panes[0].y = 0.;
         self.panes[0].height = self.status.y;
+    }
+
+    /// Fill the band left by hidden tabs, above the docked rail and below the cover's own strip.
+    pub(super) fn cover_rail_band(&self, strip_height: f32) -> Option<Rect> {
+        let height = self.rail.y - strip_height;
+        (self.cover_inset > 0. && self.rail.width > 0. && height > 0.).then_some(Rect {
+            x: self.rail.x,
+            y: strip_height,
+            width: self.rail.width,
+            height,
+        })
     }
 
     /// "Window bar" Over the list: the bar and the tabs start where the docked places end, and the places reach the
@@ -93,9 +104,30 @@ mod tests {
         assert_eq!(after.rail.height, before.rail.height);
         assert_eq!(after.cover_inset, before.panes[0].x);
         assert_eq!(after.panes[0].x, 0.);
-        assert_eq!(after.panes[0].width, before.panes[0].width + before.panes[0].x);
+        assert_eq!(
+            after.panes[0].width,
+            before.panes[0].width + before.panes[0].x
+        );
         assert_eq!(after.panes[0].y, 0.);
         assert_eq!(after.panes[0].height, before.status.y);
+    }
+
+    #[test]
+    fn window_wide_cover_fills_the_band_above_docked_places_when_tabs_hide() {
+        let strip = 27.;
+        let mut geometry = base_geometry(true);
+        assert!(geometry.cover_rail_band(strip).is_none());
+        let rail = geometry.rail;
+        geometry.cover_below_bar();
+        let band = geometry.cover_rail_band(strip).unwrap();
+        assert_eq!(geometry.rail, rail);
+        assert_eq!((band.x, band.width), (rail.x, rail.width));
+        assert_eq!(band.y, strip);
+        assert_eq!(band.y + band.height, rail.y);
+
+        let mut without_tabs = base_geometry(false);
+        without_tabs.cover_below_bar();
+        assert!(without_tabs.cover_rail_band(strip).is_none());
     }
 
     #[test]

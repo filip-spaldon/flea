@@ -34,7 +34,7 @@ The Stage13 landing correction retains exact scoped composition ceilings for the
 
 ## File budget
 
-Window bar records four exact composed ceilings from `wc -l`: `src/uischema.rs` 622 to 625 for the windowBar default, its rule and the key list; `crates/flea-gui/src/window/composition.rs` 401 to 415 for the cover inset and the places drawn after a window-wide cover; `crates/flea-gui/src/g2/pl3/join.rs` 409 for the Trash rows' inset and unified switch; and `crates/flea-gui/src/g2/pl3/list.rs` 419 to 435 for the unified rows' icon slot and text ink. The bar geometry lives in `crates/flea-gui/src/window/composition_bar.rs` and the Trash column header in `crates/flea-gui/src/g2/pl3/header.rs`, so `strip.rs` stays under the cap. Global limits remain unchanged.
+Window bar records three exact composed ceilings from `wc -l`: `crates/flea-gui/src/window/composition.rs` 422 for the cover inset, the band above docked Places and Places drawn after the cover; `crates/flea-gui/src/g2/trash_browser/join.rs` 411 for the Trash rows' inset and unified switch; and `src/ui_logic_settings_pages/pages_view.rs` 406 for the Settings choices. The geometry lives in `crates/flea-gui/src/window/composition_bar.rs` and the Trash column header lives in `crates/flea-gui/src/g2/trash_browser/header.rs`. Global limits remain unchanged.
 
 The OPR sandbox-capability guards add three lines to each of ten contents review tests. The exact scoped ceiling for `src/backend/contents_review_tests.rs` is 476 lines, measured with `wc -l`. Every test still runs in full on namespace-capable hosts, and the global 400-line cap stays unchanged.
 

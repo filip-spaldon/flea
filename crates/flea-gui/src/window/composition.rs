@@ -278,6 +278,13 @@ pub(crate) fn render(
                 .child(view.clone()),
         );
     }
+    if let Some(band) = geometry.cover_rail_band(metrics.header) {
+        root = root.child(
+            band.element()
+                .debug_selector(|| "cover-rail-band".into())
+                .child(glass.chrome()),
+        );
+    }
     let docked = slots
         .rail
         .as_ref()

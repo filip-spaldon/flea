@@ -298,7 +298,12 @@ impl Leaf for TrashList {
         let (left, width) = (bounds.origin.x, f32::from(bounds.size.width));
         let board = state.drawn_board();
         let (name_x, name_w, location_x, deleted_x) = columns(&board, width);
-        window.paint_quad(fill(bounds, ink.background));
+        if state.unified {
+            use crate::window::glass::producers::{self, Producer};
+            producers::paint(Producer::Listing, bounds, ink.background, window, cx);
+        } else {
+            window.paint_quad(fill(bounds, ink.background));
+        }
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             for (slot, index) in state.painted.iter().enumerate() {
                 let top = bounds.origin.y + px(*index as f32 * board.row_h - state.scroll_y);

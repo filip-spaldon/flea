@@ -305,9 +305,11 @@ impl Shell {
         // The rows' own width: a strip drawn from the window's left edge keeps them beside the places.
         let inset = if dual { 0. } else { geometry.cover_inset };
         let rows_width = (rect.width - inset).max(0.);
-        let unified =
-            flea::ui_logic_settings_pages::pages::word(&self.launch.settings.data, &["windowBar"], "mixed")
-                != "mixed";
+        let unified = flea::ui_logic_settings_pages::pages::word(
+            &self.launch.settings.data,
+            &["windowBar"],
+            "mixed",
+        ) != "mixed";
         let face = self.active_typeface();
         let board = super::board::Board::at(&face);
         let pane = host.pane.read(cx);
