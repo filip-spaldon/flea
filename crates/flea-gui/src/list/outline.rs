@@ -135,12 +135,15 @@ mod tests {
         assert!(!off(&flea::uischema::defaults()));
         assert!(off(&flea::jsondoc::parse(r#"{"outline":false}"#).unwrap()));
         let metrics = Metrics::at(px(14.));
-        let mut view = ListView::default();
-        view.outline_off = true;
+        let view = ListView {
+            outline_off: true,
+            ..Default::default()
+        };
         let closed = RowFacts {
             dir: true,
             ..Default::default()
         };
+        assert!(mark(&view, &closed).is_none());
         assert!(
             mark_target(&view, &closed, &metrics).is_none(),
             "a closed folder takes a normal row click when outline is off"
