@@ -87,7 +87,7 @@ crates/flea-gui/src/columns/mod.rs 404
 crates/flea-gui/src/g2/open_with_properties/card_tests.rs 474
 crates/flea-gui/src/g2/trash_browser/pane.rs 456
 crates/flea-gui/src/g2/trash_browser/list.rs 405
-crates/flea-gui/src/g2/settings_pages/panel.rs 427
+crates/flea-gui/src/g2/settings_pages/panel.rs 428
 crates/flea-gui/src/window/settings/fix1_tests.rs 409
 crates/flea-gui/src/g2/trash_browser/tests.rs 527
 crates/flea-gui/src/g2/file_search/contents.rs 430

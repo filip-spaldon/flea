@@ -34,7 +34,7 @@ The Stage13 landing correction retains exact scoped composition ceilings for the
 
 ## File budget
 
-Column order in Settings records two exact composed ceilings from `wc -l`: `crates/flea-gui/src/g2/st1/draw.rs` 646 to 678 for the shared icon button and each shown column's grip, and `crates/flea-gui/src/g2/st1/panel.rs` 421 to 431 for the grip's move and the cursor kept on its row across a rebuild. The Columns page tests live in `crates/flea-gui/src/g2/st1/column_tests.rs`, so `tests.rs` stays at 457. Global limits remain unchanged.
+Column order in Settings records two exact composed ceilings from `wc -l`: `crates/flea-gui/src/g2/settings_pages/draw.rs` 680 for each visible column's grip and its shared control, and `crates/flea-gui/src/g2/settings_pages/panel.rs` 428 for moving a column and keeping the cursor on the same row across a rebuild. The grip and label measurements are covered in `settings_pages/room_tests.rs` and column layout in `list/column_order_tests.rs`. Global limits remain unchanged.
 
 The OPR sandbox-capability guards add three lines to each of ten contents review tests. The exact scoped ceiling for `src/backend/contents_review_tests.rs` is 476 lines, measured with `wc -l`. Every test still runs in full on namespace-capable hosts, and the global 400-line cap stays unchanged.
 

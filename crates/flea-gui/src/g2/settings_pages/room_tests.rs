@@ -41,7 +41,10 @@ fn a_shown_columns_grip_comes_out_of_its_labels_room() {
     let shown = control_room(&column(true), false, PANE, s, 0., width, width);
     let hidden = control_room(&column(false), false, PANE, s, 0., width, width);
     let grip = s.of(super::geometry::ICON_BUTTON) + s.of(super::geometry::GAP);
-    assert!((hidden.label - shown.label - grip).abs() < 0.01, "{shown:?} against {hidden:?}");
+    assert!(
+        (hidden.label - shown.label - grip).abs() < 0.01,
+        "{shown:?} against {hidden:?}"
+    );
 }
 
 #[test]

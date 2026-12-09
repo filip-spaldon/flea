@@ -25,8 +25,18 @@ fn resolve_places_cells_in_saved_non_default_order() {
     let date = layout.cell(Column::Date).expect("Date drawn");
     let size = layout.cell(Column::Size).expect("Size drawn");
     let mode = layout.cell(Column::Mode).expect("Mode drawn");
-    assert!(date.x < size.x, "Date ({}) must sit left of Size ({})", date.x, size.x);
-    assert!(size.x < mode.x, "Size ({}) must sit left of Mode ({})", size.x, mode.x);
+    assert!(
+        date.x < size.x,
+        "Date ({}) must sit left of Size ({})",
+        date.x,
+        size.x
+    );
+    assert!(
+        size.x < mode.x,
+        "Size ({}) must sit left of Mode ({})",
+        size.x,
+        mode.x
+    );
     assert_eq!(layout.names(), "name,date,size,mode");
 }
 
@@ -47,7 +57,10 @@ fn resolve_drops_in_drop_order_while_preserving_custom_order() {
         sw,
         StoredWidths::default(),
     );
-    assert!(!narrow.shown(Column::Kind), "Kind drops before Date/Size/Mode");
+    assert!(
+        !narrow.shown(Column::Kind),
+        "Kind drops before Date/Size/Mode"
+    );
     let date = narrow.cell(Column::Date).expect("Date remains");
     let size = narrow.cell(Column::Size).expect("Size remains");
     let mode = narrow.cell(Column::Mode).expect("Mode remains");

@@ -8,6 +8,8 @@ mod board_tests;
 #[cfg(test)]
 mod card_height_tests;
 pub mod claim;
+#[cfg(test)]
+mod column_tests;
 pub mod cover;
 mod draw;
 pub mod geometry;
@@ -58,8 +60,6 @@ mod sheet_board_tests;
 #[cfg(test)]
 mod sheet_keycap_tests;
 mod sheet_menus;
-#[cfg(test)]
-mod column_tests;
 #[cfg(test)]
 mod sheet_scroll_tests;
 #[cfg(test)]
