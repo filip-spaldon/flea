@@ -64,12 +64,15 @@ fn with_trash(items: &[PathBuf], trashed: &[PathBuf], table: &MountTable) -> Opt
     Some(Touch { items: items.iter().cloned().chain(missing).collect(), folders: scope.targets, made: None })
 }
 
-// What every copy name of this item starts with, however much of a long name the suffix cuts off.
+// What every copy name of this item starts with: a longer number cuts more off a long name, or folds a long extension into it.
 fn copy_start(path: &Path) -> Option<String> {
-    let longest = crate::backend::ops::copy_name(path, "copy", crate::backend::ops::NAME_TRIES)?;
-    let (name, copy) = (path.file_name()?.to_str()?, longest.to_str()?);
-    let same = name.chars().zip(copy.chars()).take_while(|(a, b)| a == b).map(|(a, _)| a);
-    norm_name(OsStr::new(&same.collect::<String>()))
+    let mut start = path.file_name()?.to_str()?;
+    for n in [1, 10, 100, crate::backend::ops::NAME_TRIES] {
+        let copy = crate::backend::ops::copy_name(path, "copy", n)?;
+        let same = start.chars().zip(copy.to_str()?.chars()).take_while(|(a, b)| a == b);
+        start = &start[..same.map(|(a, _)| a.len_utf8()).sum()];
+    }
+    norm_name(OsStr::new(start))
 }
 
 fn blocks_touch(ops: &Ops, touch: impl FnOnce(&MountTable) -> Option<Touch>) -> bool {
@@ -137,4 +140,17 @@ fn resolve_names(folder: &Path, auto: Vec<String>, table: &MountTable) -> Result
     let mut act = resolve_items(folder, &[], table)?;
     act.auto = auto;
     Ok(act)
+}
+
+#[cfg(test)]
+#[test]
+fn every_copy_name_starts_as_predicted() {
+    for name in ["a.txt".to_string(), "Trip".into(), ".rc".into(), format!("a.{}", "e".repeat(246)), "n".repeat(255), format!("{}.txt", "\u{e9}".repeat(125))] {
+        let path = Path::new("/x").join(&name);
+        let start = copy_start(&path).unwrap();
+        for n in 1..=crate::backend::ops::NAME_TRIES {
+            let copy = crate::backend::ops::copy_name(&path, "copy", n).unwrap();
+            assert!(norm_name(&copy).unwrap().starts_with(&start), "{name} {n}");
+        }
+    }
 }
