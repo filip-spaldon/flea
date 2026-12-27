@@ -304,21 +304,6 @@ impl MountTable {
             })
     }
 
-    // Mount points that show the same btrfs folders, for example the whole disk beside the subvolume at /home.
-    pub(crate) fn btrfs_aliases(&self) -> Vec<(&Path, &Path)> {
-        let all: Vec<_> = self.mounts().filter(|m| m.fstype() == "btrfs").collect();
-        let same = |a: MountRef<'_>, b: MountRef<'_>| {
-            a.mount() != b.mount()
-                && (a.majmin() == b.majmin() || (!a.source().is_empty() && a.source() == b.source()))
-                && (a.root().starts_with(b.root()) || b.root().starts_with(a.root()))
-        };
-        let later = |at: usize| all[at + 1..].iter();
-        all.iter()
-            .enumerate()
-            .flat_map(|(at, a)| later(at).filter(|b| same(*a, **b)).map(|b| (a.mount(), b.mount())))
-            .collect()
-    }
-
     pub(crate) fn on_system_volume(&self, majmin: &str) -> bool {
         self.entries
             .iter()

@@ -150,3 +150,46 @@ fn a_link_folder_and_a_copy_name_are_part_of_the_write() {
     assert!(!blocks_link(&ops, from_ref(&item), &plain, &ask));
     assert!(blocks_trash(&ops, from_ref(&item)) && !blocks_items(&ops, from_ref(&item)));
 }
+
+const CHILD: &str = "FLEA_TEST_DELETE_BESIDE_ROOT";
+
+// The delete keeps its recovery records below XDG_STATE_HOME, so the test runs again with that inside its own folder.
+#[test]
+fn a_confirmed_delete_lands_beside_a_job_it_cannot_touch() {
+    let Some(root) = std::env::var_os(CHILD).map(PathBuf::from) else {
+        let root = TestDir::new("opscope-writes-delete");
+        let name = format!("{}::a_confirmed_delete_lands_beside_a_job_it_cannot_touch", module_path!().split_once("::").unwrap().1);
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", &name])
+            .env(CHILD, root.path())
+            .env("XDG_STATE_HOME", root.dir("state"))
+            .status()
+            .unwrap();
+        assert!(result.success());
+        return;
+    };
+    assert!(root.is_absolute() && root.join(".flea-test-sandbox").is_file());
+    let (src, dst, other) = (root.join("src"), root.join("dst"), root.join("other"));
+    for dir in [&src, &dst, &other] {
+        std::fs::create_dir(dir).unwrap();
+        std::fs::write(dir.join("a.txt"), "a").unwrap();
+    }
+    let (mut ops, rx) = running(Some(copy_work(vec![src.join("a.txt")], dst, true)));
+    let mut ask = |line: String, item: &Path| {
+        let (mut out, named) = (Vec::new(), vec![s(item)]);
+        request_menu_action(&mut out, &mut ops, line, named, None);
+        if out.is_empty() {
+            report_op(&mut out, &mut ops, rx.recv_timeout(Duration::from_secs(10)).expect("an answer"));
+        }
+        assert_eq!(ops.jobs.unfinished(), 1);
+        String::from_utf8(out).unwrap()
+    };
+    for (id, item, blocked) in [(5, src.join("a.txt"), true), (6, other.join("a.txt"), false)] {
+        ask(format!(r#"{{"op":"snapshot","id":{id}}}"#), &item);
+        let review = ask(format!(r#"{{"op":"prepareDelete","id":{id}}}"#), &item);
+        let token = crate::json::field_usize(&review, "token").expect(&review);
+        let done = ask(format!(r#"{{"op":"delete","id":{id},"token":{token}}}"#), &item);
+        assert_eq!((refused(&done), done.contains(r#""deleted":1,"failed":0"#)), (blocked, !blocked), "{done}");
+        assert_eq!(item.exists(), blocked);
+    }
+}

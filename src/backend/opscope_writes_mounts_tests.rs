@@ -162,3 +162,35 @@ fn a_disk_also_mounted_whole_blocks_only_what_reaches_it_there() {
         assert!(touch_meets_a_job(&ops, &items(&[&home.join("other/a")]), &table));
     }
 }
+
+#[test]
+fn a_mount_inside_a_copied_or_touched_folder_leads_to_its_other_place() {
+    let d = TestDir::new("opscope-writes-nested");
+    let root = d.path().canonicalize().unwrap();
+    for name in ["original", "tree/mounted", "tree/nas", "box/plain", "dst", "other", "nas2"] {
+        d.dir(name);
+    }
+    let at = |name: &str| root.join(name);
+    let table = MountTable::parse(&format!(
+        "1 0 8:1 / / rw - ext4 /dev/vda rw\n\
+         2 1 8:1 {} {} rw - ext4 /dev/vda rw\n\
+         3 1 0:91 / {} rw - fuse.sshfs nas:/ rw\n\
+         4 1 0:92 / {} rw - fuse.sshfs nas:/ rw\n",
+        at("original").display(),
+        at("tree/mounted").display(),
+        at("tree/nas").display(),
+        at("nas2").display(),
+    ));
+    // The copy of tree also reads original and the server, each by its other name.
+    let (tree, plain) = (copying(vec![at("tree")], &at("dst")), copying(vec![at("box/plain")], &at("dst")));
+    for name in ["original/file", "nas2/file"] {
+        assert!(touch_meets_a_job(&tree, &items(&[&at(name)]), &table), "{name}");
+        assert!(!touch_meets_a_job(&plain, &items(&[&at(name)]), &table), "{name}");
+    }
+    // The same with the sides changed: tree is touched while the other name is copied.
+    for name in ["original", "nas2/file"] {
+        let ops = copying(vec![at(name)], &at("dst"));
+        assert!(touch_meets_a_job(&ops, &items(&[&at("tree")]), &table), "{name}");
+        assert!(!touch_meets_a_job(&ops, &items(&[&at("other/file")]), &table), "{name}");
+    }
+}

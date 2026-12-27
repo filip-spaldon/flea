@@ -81,7 +81,7 @@ fn blocks_in(ops: &Ops, req: Req<'_>, table: &MountTable) -> bool {
         table,
         cache: HashMap::new(),
         acts: vec![act],
-        aliases: table.btrfs_aliases(),
+        aliases: alias::pairs(table),
     };
     if let Some(lid) = ops.live.running() {
         let ok = ops

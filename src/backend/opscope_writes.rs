@@ -103,7 +103,7 @@ pub(super) fn touch_meets_a_job(ops: &Ops, touch: &Touch, table: &MountTable) ->
     let Ok(acts) = acts else {
         return true;
     };
-    Gate { table, cache: HashMap::new(), acts, aliases: table.btrfs_aliases() }.meets_a_job(ops)
+    Gate { table, cache: HashMap::new(), acts, aliases: alias::pairs(table) }.meets_a_job(ops)
 }
 
 fn resolve_items(parent: &Path, names: &[&OsStr], table: &MountTable) -> Result<Act, ()> {

@@ -1,5 +1,5 @@
 // Local-only path walk and directory resolution for opscope; never touches behind a remote mount.
-use crate::backend::mountinfo::MountTable;
+use crate::backend::mountinfo::{MountRef, MountTable};
 use std::ffi::OsStr;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
@@ -19,14 +19,8 @@ impl RemoteKey {
         let mount = table.mount_key_raw(path).into_owned();
         let export = table
             .enclosing_lexical(path)
-            .filter(|e| e.can_wedge())
-            .and_then(|e| {
-                let src = e.source();
-                let generic = src.is_empty()
-                    || e.fstype() == "autofs"
-                    || matches!(src, "none" | "gvfsd-fuse" | "portal" | "fuse" | "fusectl");
-                (!generic).then(|| (e.fstype().to_string(), src.to_string()))
-            });
+            .and_then(export_of)
+            .map(|(fstype, source)| (fstype.to_string(), source.to_string()));
         Self { mount, export }
     }
 
@@ -36,6 +30,15 @@ impl RemoteKey {
             || other.mount.starts_with(&self.mount)
             || (self.export.is_some() && self.export == other.export)
     }
+}
+
+// What a server mount shows, when its source names that and not only the kind of mount.
+pub(super) fn export_of(mount: MountRef<'_>) -> Option<(&str, &str)> {
+    let (fstype, source) = (mount.fstype(), mount.source());
+    let generic = source.is_empty()
+        || fstype == "autofs"
+        || matches!(source, "none" | "gvfsd-fuse" | "portal" | "fuse" | "fusectl");
+    (mount.can_wedge() && !generic).then_some((fstype, source))
 }
 
 pub(super) enum Place {
